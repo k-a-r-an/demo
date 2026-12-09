@@ -1,2 +1,2 @@
-drop table customerdata.tbl_patient cascade;
-drop table customerdata.timestamp_demo cascade;
+drop table if exists public.tbl_patient_reg_status cascade;
+drop table if exists public.timestamp_demo cascade;
