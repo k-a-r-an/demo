@@ -1,8 +1,9 @@
+
 name: Flyway Multi-Env Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
 
@@ -20,17 +21,20 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.DIT_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             info
 
   deploy-dit:
     name: Deploy DIT
     runs-on: ubuntu-latest
     needs: preview-dit
-    environment: DIT   # 👈 approval required
+    environment: DIT
 
     steps:
       - name: Checkout code
@@ -40,10 +44,13 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.DIT_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             migrate
 
 
@@ -62,17 +69,20 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.SIT_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             info
 
   deploy-sit:
     name: Deploy SIT
     runs-on: ubuntu-latest
     needs: preview-sit
-    environment: SIT   # 👈 approval required
+    environment: SIT
 
     steps:
       - name: Checkout code
@@ -82,10 +92,13 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.SIT_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             migrate
 
 
@@ -104,17 +117,20 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.PROD_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             info
 
   deploy-prod:
     name: Deploy PROD
     runs-on: ubuntu-latest
     needs: preview-prod
-    environment: PROD   # 👈 approval required
+    environment: PROD
 
     steps:
       - name: Checkout code
@@ -124,8 +140,11 @@ jobs:
         run: |
           docker run --rm \
             -v ${{ github.workspace }}/sql:/flyway/sql \
-            flyway/flyway:latest \
+            flyway/flyway:13.13.0 \
             -url="${{ secrets.PROD_DB_URL }}" \
             -user="${{ secrets.DB_USER }}" \
             -password="${{ secrets.DB_PASSWORD }}" \
+            -defaultSchema=public \
+            -schemas=public,customerdata \
+            -table=flyway_schema_history \
             migrate
